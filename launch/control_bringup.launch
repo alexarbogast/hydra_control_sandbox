@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- GDB functionality -->
+  <arg name="debug" default="false" />
+  <arg unless="$(arg debug)" name="launch_prefix" value=""/>
+  <arg     if="$(arg debug)" name="launch_prefix" value="gdb --ex run --args"/>
+
+  <!-- Load robot_description -->
+  <param name="robot_description" command="xacro '$(find hydra_description)/urdf/hydra.xacro'"/>
+
+  <!-- Launch hydra simulation -->
+  <include file="$(find hydra_bringup)/launch/hydra_system_sim.launch">
+    <arg name="rviz" value="true"/>
+    <arg name="rvizconfig" value="$(find hydra_control_sandbox)/config/hydra_control_sandbox.rviz"/>
+  </include>
+
+  <!-- Load hardware interface and controllers -->
+  <rosparam file="$(find hydra_control_sandbox)/config/hydra_controllers.yaml"/>
+
+  <group ns="rob1">
+    <node name="controllers_spawner" pkg="controller_manager" type="controller_manager"
+          respawn="false" output="screen" args="load task_space_controller coordinated_motion_controller"/>
+  </group>
+
+  <!-- <group ns="rob2"> -->
+  <!--   <node name="controllers_spawner" pkg="controller_manager" type="controller_manager" -->
+  <!--         respawn="false" output="screen" args="load task_space_controller coordinated_motion_controller"/> -->
+  <!-- </group> -->
+  <!---->
+  <!-- <group ns="rob3"> -->
+  <!--   <node name="controllers_spawner" pkg="controller_manager" type="controller_manager" -->
+  <!--         respawn="false" output="screen" args="load task_space_controller coordinated_motion_controller"/> -->
+  <!-- </group> -->
+
+  <group ns="positioner">
+    <node name="default_controllers_spawner" pkg="controller_manager" type="controller_manager"
+          respawn="false" output="screen" args="load positioner_controller"/>
+  </group>
+
+  <!-- Published fused joint states and robot state -->
+  <!-- <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher"/> -->
+  <!-- <node name="joint_state_publisher" type="joint_state_publisher" pkg="joint_state_publisher"> -->
+  <!--   <rosparam param="source_list"  subst_value="true">$(arg joint_states_source_list)</rosparam> -->
+  <!--   <param name="rate" value="100"/> -->
+  <!-- </node> -->
+
+  <!-- Load rviz visualization -->
+  <!-- <node name="rviz" pkg="rviz" type="rviz" -->
+  <!--       args="-d $(find coordinated_motion_examples)/config/coordinated_motion_examples.rviz"/> -->
+
+</launch>

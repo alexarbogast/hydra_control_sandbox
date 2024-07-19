@@ -1,0 +1,148 @@
+rob1:
+  task_space_controller:
+    type: coordinated_motion_controllers/RobotController
+    joints:
+      - rob1_joint_1
+      - rob1_joint_2
+      - rob1_joint_3
+      - rob1_joint_4
+      - rob1_joint_5
+      - rob1_joint_6
+
+    alpha: 0.0
+    k_position: 50.0
+    k_aiming: 10.0
+    k_manip: 10.0
+
+    aiming_vec: [0.0, 0.0, -1.0]
+
+    base_link: rob1_base_link
+    eef_link: rob1_typhoon_extruder_tcp
+    setpoint_topic: setpoint
+
+  coordinated_motion_controller:
+    type: coordinated_motion_controllers/CoordinatedRobotController
+    joints:
+      - rob1_joint_1
+      - rob1_joint_2
+      - rob1_joint_3
+      - rob1_joint_4
+      - rob1_joint_5
+      - rob1_joint_6
+
+    alpha: 0.0
+    k_position: 50.0
+    k_aiming: 10.0
+    k_manip: 10.0
+
+    aiming_vec: [0.0, 0.0, -1.0]
+
+    positioner_link: positioner
+    base_link: rob1_base_link
+    eef_link: rob1_typhoon_extruder_tcp
+
+    positioner_topic: /positioner/joint_states
+    setpoint_topic: setpoint
+
+
+rob2:
+  task_space_controller:
+    type: coordinated_motion_controllers/RobotController
+    joints:
+      - rob2_joint_1
+      - rob2_joint_2
+      - rob2_joint_3
+      - rob2_joint_4
+      - rob2_joint_5
+      - rob2_joint_6
+
+    alpha: 0.0
+    k_position: 10.0
+    k_aiming: 10.0
+    k_manip: 100.0
+
+    aiming_vec: [0.0, 0.0, -1.0]
+
+    base_link: rob2_base_link
+    eef_link: rob2_typhoon_extruder_tcp
+    setpoint_topic: setpoint
+
+  coordinated_motion_controller:
+    type: coordinated_motion_controllers/CoordinatedRobotController
+    joints:
+      - rob2_joint_1
+      - rob2_joint_2
+      - rob2_joint_3
+      - rob2_joint_4
+      - rob2_joint_5
+      - rob2_joint_6
+
+    alpha: 0.0
+    k_position: 10.0
+    k_aiming: 10.0
+    k_manip: 100.0
+
+    aiming_vec: [0.0, 0.0, -1.0]
+
+    positioner_link: positioner
+    base_link: rob2_base_link
+    eef_link: rob2_typhoon_extruder_tcp
+
+    positioner_topic: /positioner/joint_states
+    setpoint_topic: setpoint
+
+rob3:
+  task_space_controller:
+    type: coordinated_motion_controllers/RobotController
+    joints:
+      - rob3_joint_1
+      - rob3_joint_2
+      - rob3_joint_3
+      - rob3_joint_4
+      - rob3_joint_5
+      - rob3_joint_6
+
+    alpha: 0.0
+    k_position: 10.0
+    k_aiming: 10.0
+    k_manip: 100.0
+
+    aiming_vec: [0.0, 0.0, -1.0]
+
+    base_link: rob3_base_link
+    eef_link: rob3_typhoon_extruder_tcp
+    setpoint_topic: setpoint
+
+  coordinated_motion_controller:
+    type: coordinated_motion_controllers/CoordinatedRobotController
+    joints:
+      - rob3_joint_1
+      - rob3_joint_2
+      - rob3_joint_3
+      - rob3_joint_4
+      - rob3_joint_5
+      - rob3_joint_6
+
+    alpha: 0.0
+    k_position: 10.0
+    k_aiming: 10.0
+    k_manip: 100.0
+
+    aiming_vec: [0.0, 0.0, -1.0]
+
+    positioner_link: positioner
+    base_link: rob3_base_link
+    eef_link: rob3_typhoon_extruder_tcp
+
+    positioner_topic: /positioner/joint_states
+    setpoint_topic: setpoint
+
+positioner:
+  positioner_controller:
+    type: coordinated_motion_controllers/PositionerController
+    joints:
+      - positioner_joint
+
+    coordinated_controllers:
+      - /rob1/coordinated_motion_controller
+      - /rob2/coordinated_motion_controller

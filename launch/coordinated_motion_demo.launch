@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<launch>
+
+  <group ns="rob1">
+    <rosparam file="$(find hydra_control_sandbox)/config/controller_clients.yaml"/>
+    <node pkg="hydra_control_sandbox" type="new_demo.py" name="coordinated_motion_client" output="screen"/>
+  </group>
+
+</launch>
