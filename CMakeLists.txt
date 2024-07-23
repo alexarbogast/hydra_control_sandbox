@@ -19,8 +19,9 @@ catkin_package(CATKIN_DEPENDS
 include_directories(${catkin_INCLUDE_DIRS})
 
 catkin_install_python(PROGRAMS
-  scripts/coordinated_motion_demo.py
-  scripts/new_demo.py
+  scripts/coordinated_motion_demo_rob1.py
+  scripts/coordinated_motion_demo_rob2.py
+  scripts/coordinated_motion_demo_rob3.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 
