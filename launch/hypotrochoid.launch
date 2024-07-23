@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<launch>
+
+  <group ns="rob1">
+    <rosparam file="$(find hydra_control_sandbox)/config/controller_clients.yaml"/>
+    <node pkg="hydra_control_sandbox" type="hypotrochoid_rob1.py" name="coordinated_motion_client" output="screen"/>
+  </group>
+
+  <group ns="rob2">
+    <rosparam file="$(find hydra_control_sandbox)/config/controller_clients.yaml"/>
+    <node pkg="hydra_control_sandbox" type="hypotrochoid_rob2.py" name="coordinated_motion_client" output="screen"/>
+  </group>
+
+  <group ns="rob3">
+    <rosparam file="$(find hydra_control_sandbox)/config/controller_clients.yaml"/>
+    <node pkg="hydra_control_sandbox" type="hypotrochoid_rob3.py" name="coordinated_motion_client" output="screen"/>
+  </group>
+
+</launch>

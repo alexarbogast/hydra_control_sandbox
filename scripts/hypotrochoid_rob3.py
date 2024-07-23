@@ -7,7 +7,8 @@ from std_msgs.msg import ColorRGBA
 
 from coordinated_motion_examples import PathVisualization, CoordinatedMotionClient
 
-LINEAR_VELOCITY = 0.300
+NS = "rob3"
+LINEAR_VELOCITY = 0.150
 
 
 def linear_path(start, end, vel):
@@ -44,20 +45,14 @@ class CoordinatedMotionDemo:
     def __init__(self):
         self.motion_client = CoordinatedMotionClient()
         self.path_viz = PathVisualization(
-            0.007, ColorRGBA(244 / 255, 96 / 255, 54 / 255, 0.8), "rob1"
+            0.007, ColorRGBA(244 / 255, 96 / 255, 54 / 255, 0.8), NS
         )
 
-        self.home = [
-            0.0, 0.53, 0.47, 0.0, -1.0, 0.0
-        ]
-        self.home = [0.22977495311235765, 0.619117906649685, 0.2955908413632425, 2.5899168012224583, -2.1511381507073164, -0.3254412370705659]
+        self.home = [0.484, 0.425, 0.661, 1.959, -1.77, -0.446]
 
     def run(self):
         self.motion_client.start_joint_control()
         self.motion_client.move_joint(self.home, 1.0)
-
-        self.motion_client.start_base_frame_control()
-        self.base_frame_hypotrochoid()
 
         self.motion_client.start_coordinated_control()
         self.coordinated_hypotrochoid()
@@ -65,55 +60,14 @@ class CoordinatedMotionDemo:
         self.motion_client.start_joint_control()
         self.motion_client.move_joint(self.home, 1.0)
 
-    def base_frame_hypotrochoid(self):
-        scaling = 1 / 25
-        offset = np.array([0.6, 0.0, 0.1])
-        tt = np.linspace(0, 6 * np.pi, 10000)
-        f, f_dot = hypotrochoid(scaling)
-
-        self.path_viz.visualize_path(
-            [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
-            "rob1_base_link",
-        )
-
-        rate = rospy.Rate(1000)
-        setpoint = RobotSetpoint()
-        setpoint.pose.aiming = Vector3(0.0, 0.0, 1.0)
-
-        # travel to start
-        pose = self.motion_client.get_pose()
-        current_position = np.array([pose.position.x, pose.position.y, pose.position.z])
-        init_path_p = f(tt[0]) + offset
-
-        g, g_dot, dur = linear_path(current_position, init_path_p, LINEAR_VELOCITY)
-        for t in np.linspace(0, 1, int(dur * 1000)):
-            gt = g(t)
-            g_dott = g_dot(t)
-            setpoint.pose.position = Vector3(gt[0], gt[1], gt[2])
-            setpoint.velocity = Vector3(g_dott[0], g_dott[1], g_dott[2])
-            self.motion_client.publish_setpoint(setpoint)
-            rate.sleep()
-
-        # follow path
-        for t in tt:
-            ft = f(t) + offset
-            f_dott = f_dot(t)
-
-            setpoint.pose.position = Vector3(ft[0], ft[1], ft[2])
-            setpoint.velocity = Vector3(f_dott[0], f_dott[1], f_dott[2])
-            self.motion_client.publish_setpoint(setpoint)
-            rate.sleep()
-
-        self.path_viz.reset()
-
     def coordinated_hypotrochoid(self):
-        scaling = 1 / 25
+        scaling = 1 / 15
         offset = np.array([0.0, 0.0, 0.01])
-        tt = np.linspace(np.pi, 7 * np.pi, 10000)
+        tt = np.linspace(5 * np.pi, 11 * np.pi, 30000)
         f, f_dot = hypotrochoid(scaling)
 
         self.path_viz.visualize_path(
-            [f(t) + offset for t in np.linspace(np.pi, 7 * np.pi, 500)],
+            [f(t) + offset for t in np.linspace(5 * np.pi, 11 * np.pi, 500)],
             "positioner",
         )
 
@@ -156,4 +110,3 @@ if __name__ == "__main__":
         demo.run()
     except rospy.ROSInterruptException:
         pass
-

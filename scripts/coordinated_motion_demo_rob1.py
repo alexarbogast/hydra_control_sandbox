@@ -10,6 +10,7 @@ from coordinated_motion_examples import PathVisualization, CoordinatedMotionClie
 NS = "rob1"
 LINEAR_VELOCITY = 0.150
 
+
 def linear_path(start, end, vel):
     diff = end - start
     path_len = np.linalg.norm(diff)
@@ -47,14 +48,8 @@ class CoordinatedMotionDemo:
             0.007, ColorRGBA(244 / 255, 96 / 255, 54 / 255, 0.8), NS
         )
 
-        self.home = [
-            0.0, 0.53, 0.47, 0.0, -1.0, 0.0
-
-        ]
-        self.home = [
-            0.484, 0.425, 0.661, 1.959, -1.77, -0.446
-
-        ]
+        self.home = [0.0, 0.53, 0.47, 0.0, -1.0, 0.0]
+        self.home = [0.484, 0.425, 0.661, 1.959, -1.77, -0.446]
 
     def run(self):
         self.motion_client.start_joint_control()
@@ -160,4 +155,3 @@ if __name__ == "__main__":
         demo.run()
     except rospy.ROSInterruptException:
         pass
-
