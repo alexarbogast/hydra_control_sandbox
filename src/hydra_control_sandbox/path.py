@@ -1,6 +1,16 @@
 import numpy as np
 
 
+def circle(scaling):
+    def f(t):
+        return scaling * np.array([np.cos(t), np.sin(t), 0])
+
+    def f_dot(t):
+        return scaling * np.array([-np.sin(t), np.cos(t), 0])
+
+    return f, f_dot
+
+
 def lemniscate(scaling):
     # https://www.desmos.com/calculator/o2pim8dzap
     def f(t):

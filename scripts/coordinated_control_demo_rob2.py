@@ -4,7 +4,8 @@ import rospy
 from hydra_control_sandbox import *
 from coordinated_motion_examples.path import hypotrochoid
 
-from hydra_control_sandbox.control_demo import ControlDemo
+from hydra_control_sandbox import ControlDemo
+from hydra_control_sandbox.path import *
 
 LINEAR_VELOCITY = 0.300
 
@@ -19,17 +20,33 @@ class CoordinatedControlDemo(ControlDemo):
         self.joint_controller_client.move_joint(self.home, 1.0)
 
         self.start_coordinated_control()
-        self.small_hypotrochoid()
-        # self.hypotrochoid()
+        # self.small_hypotrochoid()
+        # self.small_circle()
+        self.hypotrochoid()
+        # self.circle()
 
         self.start_joint_control()
         self.joint_controller_client.move_joint(self.home, 1.0)
 
     def small_hypotrochoid(self):
         scaling = 1 / 28
-        offset = np.array([0.3, 0.0, 0.01])
-        tt = np.linspace(0, 6 * np.pi, 15000)
+        offset = np.array([0.3, 0.0, 0.005])
+        tt = np.linspace(0, 6 * np.pi, 150000)
         f, f_dot = hypotrochoid(scaling)
+
+        self.path_viz.visualize_path(
+            [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
+            "positioner",
+        )
+
+        self.execute_path(f, f_dot, offset, tt)
+        self.path_viz.reset()
+
+    def small_circle(self):
+        scaling = 1 / 7
+        offset = np.array([0.3, 0.0, 0.005])
+        tt = np.linspace(0, 6 * np.pi, 10000)
+        f, f_dot = circle(scaling)
 
         self.path_viz.visualize_path(
             [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
@@ -41,9 +58,23 @@ class CoordinatedControlDemo(ControlDemo):
 
     def hypotrochoid(self):
         scaling = 1 / 15
-        offset = np.array([0.0, 0.0, 0.01])
+        offset = np.array([0.0, 0.0, 0.005])
         tt = np.linspace(0, 6 * np.pi, 20000)
         f, f_dot = hypotrochoid(scaling)
+
+        self.path_viz.visualize_path(
+            [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
+            "positioner",
+        )
+
+        self.execute_path(f, f_dot, offset, tt)
+        self.path_viz.reset()
+
+    def circle(self):
+        scaling = 1 / 3
+        offset = np.array([0.0, 0.0, 0.005])
+        tt = np.linspace(0, 2 * np.pi, 20000)
+        f, f_dot = circle(scaling)
 
         self.path_viz.visualize_path(
             [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
