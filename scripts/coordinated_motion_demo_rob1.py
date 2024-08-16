@@ -1,44 +1,51 @@
 import numpy as np
 import rospy
 
-from geometry_msgs.msg import Vector3
-from coordinated_control_msgs.msg import RobotSetpoint
+from geometry_msgs.msg import Point, Vector3, Quaternion
+from coordinated_control_msgs.msg import AxiallySymmetricSetpoint
 from std_msgs.msg import ColorRGBA
 
-from coordinated_motion_examples import PathVisualization, CoordinatedMotionClient
+from coordinated_motion_examples import (
+    ControllerClient,
+    JointControllerClient,
+    ControllerManagerClient,
+    PathVisualization,
+)
+from coordinated_motion_examples.path import linear_path, hypotrochoid
+# from coordinated_motion_examples import PathVisualization, CoordinatedMotionClient
 
 NS = "rob1"
 LINEAR_VELOCITY = 0.150
 
 
-def linear_path(start, end, vel):
-    diff = end - start
-    path_len = np.linalg.norm(diff)
-    u = diff / path_len
-    dur = path_len / vel
-
-    f = lambda t: start + t * diff
-    f_dot = lambda t: vel * u
-    return f, f_dot, dur
-
-
-def hypotrochoid(scaling):
-    # https://www.desmos.com/calculator/r3ltep03hx
-    f = lambda t: scaling * np.array(
-        [
-            2 * np.cos(t) + 4.5 * np.cos(2 / 3 * t),
-            2 * np.sin(t) - 4.5 * np.sin(2 / 3 * t),
-            0,
-        ]
-    )
-    f_dot = lambda t: scaling * np.array(
-        [
-            -2 * np.sin(t) - 3 * np.sin(2 / 3 * t),
-            2 * np.cos(t) - 3 * np.cos(2 / 3 * t),
-            0,
-        ]
-    )
-    return f, f_dot
+# def linear_path(start, end, vel):
+#     diff = end - start
+#     path_len = np.linalg.norm(diff)
+#     u = diff / path_len
+#     dur = path_len / vel
+#
+#     f = lambda t: start + t * diff
+#     f_dot = lambda t: vel * u
+#     return f, f_dot, dur
+#
+#
+# def hypotrochoid(scaling):
+#     # https://www.desmos.com/calculator/r3ltep03hx
+#     f = lambda t: scaling * np.array(
+#         [
+#             2 * np.cos(t) + 4.5 * np.cos(2 / 3 * t),
+#             2 * np.sin(t) - 4.5 * np.sin(2 / 3 * t),
+#             0,
+#         ]
+#     )
+#     f_dot = lambda t: scaling * np.array(
+#         [
+#             -2 * np.sin(t) - 3 * np.sin(2 / 3 * t),
+#             2 * np.cos(t) - 3 * np.cos(2 / 3 * t),
+#             0,
+#         ]
+#     )
+#     return f, f_dot
 
 
 def lemniscate(scaling):
@@ -94,10 +101,14 @@ def rose_curve5(scaling):
 
 class CoordinatedMotionDemo:
     def __init__(self):
-        self.motion_client = CoordinatedMotionClient()
-        self.path_viz = PathVisualization(
-            0.007, ColorRGBA(244 / 255, 96 / 255, 54 / 255, 0.8), NS
+        self.controller_client = ControllerClient("coordinated_motion_controller")
+        self.joint_controller_client = JointControllerClient(
+            "position_trajectory_controller"
         )
+
+        # self.path_viz = PathVisualization(
+        #     0.007, ColorRGBA(244 / 255, 96 / 255, 54 / 255, 0.8), NS
+        # )
 
         self.home = [0.0, 0.53, 0.47, 0.0, -1.0, 0.0]
         self.home = [0.484, 0.425, 0.661, 1.959, -1.77, -0.446]
@@ -109,26 +120,26 @@ class CoordinatedMotionDemo:
         self.motion_client.start_base_frame_control()
         self.base_frame_hypotrochoid()
 
-        self.motion_client.start_coordinated_control()
-        self.coordinated_hypotrochoid()
-
-        self.motion_client.start_base_frame_control()
-        self.base_frame_lemniscate()
-
-        self.motion_client.start_coordinated_control()
-        self.coordinated_lemniscate()
-
-        self.motion_client.start_base_frame_control()
-        self.base_frame_rose_curve3()
-
-        self.motion_client.start_coordinated_control()
-        self.coordinated_rose_curve3()
-
-        self.motion_client.start_base_frame_control()
-        self.base_frame_rose_curve5()
-
-        self.motion_client.start_coordinated_control()
-        self.coordinated_rose_curve5()
+        # self.motion_client.start_coordinated_control()
+        # self.coordinated_hypotrochoid()
+        #
+        # self.motion_client.start_base_frame_control()
+        # self.base_frame_lemniscate()
+        #
+        # self.motion_client.start_coordinated_control()
+        # self.coordinated_lemniscate()
+        #
+        # self.motion_client.start_base_frame_control()
+        # self.base_frame_rose_curve3()
+        #
+        # self.motion_client.start_coordinated_control()
+        # self.coordinated_rose_curve3()
+        #
+        # self.motion_client.start_base_frame_control()
+        # self.base_frame_rose_curve5()
+        #
+        # self.motion_client.start_coordinated_control()
+        # self.coordinated_rose_curve5()
 
         self.motion_client.start_joint_control()
         self.motion_client.move_joint(self.home, 1.0)
