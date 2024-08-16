@@ -11,7 +11,7 @@ from coordinated_motion_examples import (
     ControllerManagerClient,
     PathVisualization,
 )
-from coordinated_motion_examples.path import linear_path, hypotrochoid
+from coordinated_motion_examples.path import linear_path
 
 LINEAR_VELOCITY = 0.300
 
@@ -31,6 +31,20 @@ class ControlDemo(object):
             0.007, ColorRGBA(0.96, 0.38, 0.21, 1.0), self.arm_id
         )
 
+    def execute_linear_path(self, start, end, vel):
+        rate = rospy.Rate(1000)
+        setpoint = AxiallySymmetricSetpoint()
+        setpoint.pose.orientation = Quaternion(0.0, 1.0, 0.0, 0.0)
+
+        f, f_dot, dur = linear_path(start, end, vel)
+        for t in np.linspace(0, 1, int(dur * 1000)):
+            ft = f(t)
+            f_dott = f_dot(t)
+            setpoint.pose.position = Point(ft[0], ft[1], ft[2])
+            setpoint.velocity = Vector3(f_dott[0], f_dott[1], f_dott[2])
+            self.controller_client.publish_setpoint(setpoint)
+            rate.sleep()
+
     def execute_path(self, f, f_dot, offset, tt):
         rate = rospy.Rate(1000)
         setpoint = AxiallySymmetricSetpoint()
@@ -41,16 +55,7 @@ class ControlDemo(object):
         if pose is None:
             return
         current_position = np.array([pose.position.x, pose.position.y, pose.position.z])
-        init_path_p = f(tt[0]) + offset
-
-        g, g_dot, dur = linear_path(current_position, init_path_p, LINEAR_VELOCITY)
-        for t in np.linspace(0, 1, int(dur * 1000)):
-            gt = g(t)
-            g_dott = g_dot(t)
-            setpoint.pose.position = Point(gt[0], gt[1], gt[2])
-            setpoint.velocity = Vector3(g_dott[0], g_dott[1], g_dott[2])
-            self.controller_client.publish_setpoint(setpoint)
-            rate.sleep()
+        self.execute_linear_path(current_position, f(tt[0]) + offset, LINEAR_VELOCITY)
 
         # follow path
         for t in tt:
@@ -61,3 +66,13 @@ class ControlDemo(object):
             setpoint.velocity = Vector3(f_dott[0], f_dott[1], f_dott[2])
             self.controller_client.publish_setpoint(setpoint)
             rate.sleep()
+
+    def start_joint_control(self):
+        self.controller_manager_client.switch_controller(
+            [self.joint_controller_client.name], [self.controller_client.name]
+        )
+
+    def start_taskspace_control(self):
+        self.controller_manager_client.switch_controller(
+            [self.controller_client.name], [self.joint_controller_client.name]
+        )

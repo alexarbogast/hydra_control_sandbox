@@ -19,7 +19,8 @@ class CoordinatedControlDemo(ControlDemo):
         self.start_joint_control()
         self.joint_controller_client.move_joint(self.home, 1.0)
 
-        self.start_coordinated_control()
+        self.start_taskspace_control()
+
         # self.small_hypotrochoid()
         # self.small_circle()
         self.hypotrochoid()
@@ -73,7 +74,7 @@ class CoordinatedControlDemo(ControlDemo):
     def circle(self):
         scaling = 1 / 3
         offset = np.array([0.0, 0.0, 0.005])
-        tt = np.linspace(4 *np.pi / 3, 10 * np.pi / 3, 20000)
+        tt = np.linspace(4 * np.pi / 3, 10 * np.pi / 3, 20000)
         f, f_dot = circle(scaling)
 
         self.path_viz.visualize_path(
@@ -83,16 +84,6 @@ class CoordinatedControlDemo(ControlDemo):
 
         self.execute_path(f, f_dot, offset, tt)
         self.path_viz.reset()
-
-    def start_joint_control(self):
-        self.controller_manager_client.switch_controller(
-            [self.joint_controller_client.name], [self.controller_client.name]
-        )
-
-    def start_coordinated_control(self):
-        self.controller_manager_client.switch_controller(
-            [self.controller_client.name], [self.joint_controller_client.name]
-        )
 
 
 if __name__ == "__main__":
