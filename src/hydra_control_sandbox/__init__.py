@@ -1,2 +1,1 @@
-from hydra_control_sandbox.control_demo import ControlDemo
 from hydra_control_sandbox import path

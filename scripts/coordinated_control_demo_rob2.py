@@ -1,18 +1,17 @@
 import numpy as np
 import rospy
 
-from hydra_control_sandbox import *
 from coordinated_motion_examples.path import hypotrochoid
+from coordinated_motion_examples import ControlDemo
 
-from hydra_control_sandbox import ControlDemo
 from hydra_control_sandbox.path import *
 
 LINEAR_VELOCITY = 0.300
 
 
 class CoordinatedControlDemo(ControlDemo):
-    def __init__(self):
-        super(CoordinatedControlDemo, self).__init__()
+    def __init__(self, setpoint_hz=1000):
+        super(CoordinatedControlDemo, self).__init__(setpoint_hz)
         self.home = [0.484, 0.425, 0.661, 1.959, -1.77, -0.446]
 
     def run(self):

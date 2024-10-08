@@ -1,11 +1,9 @@
 import numpy as np
 import rospy
 
-from geometry_msgs.msg import Point, Vector3, Quaternion
-from coordinated_control_msgs.msg import AxiallySymmetricSetpoint
-
 from coordinated_motion_examples.path import hypotrochoid
-from hydra_control_sandbox import *
+from coordinated_motion_examples import ControlDemo
+
 from hydra_control_sandbox.path import *
 
 
@@ -13,8 +11,8 @@ LINEAR_VELOCITY = 0.300
 
 
 class BaseframeControlDemo(ControlDemo):
-    def __init__(self):
-        super(BaseframeControlDemo, self).__init__()
+    def __init__(self, setpoint_hz=1000):
+        super(BaseframeControlDemo, self).__init__(setpoint_hz)
         self.home = [0.484, 0.425, 0.661, 1.959, -1.77, -0.446]
 
     def run(self):

@@ -6,18 +6,21 @@
   <group ns="rob1">
     <node pkg="hydra_control_sandbox" type="coordinated_control_demo_rob1.py" name="coordinated_control_client" output="screen">
       <param name="controller" value="$(arg controller)"/>
+      <param name="joint_controller" value="position_trajectory_controller"/>
       <param name="arm_id" value="rob1"/>
     </node>
   </group>
   <group ns="rob2">
     <node pkg="hydra_control_sandbox" type="coordinated_control_demo_rob2.py" name="coordinated_control_client" output="screen">
       <param name="controller" value="$(arg controller)"/>
+      <param name="joint_controller" value="position_trajectory_controller"/>
       <param name="arm_id" value="rob2"/>
     </node>
   </group>
   <group ns="rob3">
     <node pkg="hydra_control_sandbox" type="coordinated_control_demo_rob3.py" name="coordinated_control_client" output="screen">
       <param name="controller" value="$(arg controller)"/>
+      <param name="joint_controller" value="position_trajectory_controller"/>
       <param name="arm_id" value="rob3"/>
     </node>
   </group>
