@@ -21,9 +21,6 @@ catkin_package(CATKIN_DEPENDS
 include_directories(${catkin_INCLUDE_DIRS})
 
 catkin_install_python(PROGRAMS
-  scripts/hypotrochoid_rob1.py
-  scripts/hypotrochoid_rob2.py
-  scripts/hypotrochoid_rob3.py
   scripts/baseframe_control_demo.py
   scripts/coordinated_control_demo_rob1.py
   scripts/coordinated_control_demo_rob2.py
