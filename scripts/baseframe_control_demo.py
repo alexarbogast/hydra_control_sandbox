@@ -1,13 +1,10 @@
 import numpy as np
 import rospy
 
-from coordinated_motion_examples.path import hypotrochoid
 from coordinated_motion_examples import ControlDemo
+from coordinated_motion_examples.trajectory import *
 
 from hydra_control_sandbox.path import *
-
-
-LINEAR_VELOCITY = 0.300
 
 
 class BaseframeControlDemo(ControlDemo):
@@ -24,63 +21,72 @@ class BaseframeControlDemo(ControlDemo):
         self.test_cube()
         self.base_frame_circle()
         self.base_frame_hypotrochoid()
-        self.base_frame_lemniscate()
-        self.base_frame_rose_curve3()
-        self.base_frame_rose_curve5()
+        # self.base_frame_lemniscate()
+        # self.base_frame_rose_curve3()
+        # self.base_frame_rose_curve5()
 
         self.start_joint_control()
         self.joint_controller_client.move_joint(self.home, 1.0)
 
     def test_cube(self):
         center = np.array([0.4, 0.0, 0.35])
-        points = [
-            center + np.array([0.0, 0.5, -0.25]),
-            center + np.array([-1.0, 0.5, -0.25]),
-            center + np.array([-1.0, 0.5, 0.5]),
-            center + np.array([0.0, 0.5, 0.5]),
-            center + np.array([0.0, -0.5, 0.5]),
-            center + np.array([-1.0, -0.5, 0.5]),
-            center + np.array([-1.0, -0.5, -0.25]),
-            center + np.array([0.0, -0.5, -0.25]),
-            center + np.array([0.0, 0.5, -0.25]),
-        ]
+        points = np.array(
+            [
+                [0.0, 0.0, 0.0],
+                [0.0, 0.5, -0.25],
+                [-1.0, 0.5, -0.25],
+                [-1.0, 0.5, 0.5],
+                [0.0, 0.5, 0.5],
+                [0.0, -0.5, 0.5],
+                [-1.0, -0.5, 0.5],
+                [-1.0, -0.5, -0.25],
+                [0.0, -0.5, -0.25],
+                [0.0, 0.5, -0.25],
+            ]
+        )
+        points += center
+        self.path_viz.visualize_path(points[1:], f"{self.arm_id}_base_link")
 
-        self.path_viz.visualize_path(points, f"{self.arm_id}_base_link")
-
-        points.insert(0, center)
         for i in range(len(points) - 1):
             current = points[i]
             next = points[i + 1]
-            self.execute_linear_path(current, next, LINEAR_VELOCITY)
+            self.execute_linear_path(current, next, 2.0)
 
         self.path_viz.reset()
 
     def base_frame_circle(self):
-        scaling = 1 / 7
+        tf = 5
+        tt = np.linspace(0, tf, int(self.hz * tf))
+        f, f_dot = circular_traj(1 / 7, tf)
+
         offset = np.array([0.6, 0.0, -0.04])
-        tt = np.linspace(0, 6 * np.pi, 10000)
-        f, f_dot = circle(scaling)
+        ft, f_dott = f(tt) + offset, f_dot(tt)
 
         self.path_viz.visualize_path(
-            [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
+            [f(t) + offset for t in np.linspace(0, tf, 500)],
             f"{self.arm_id}_base_link",
         )
 
-        self.execute_path(f, f_dot, offset, tt)
+        self.movel(ft[0], 2)
+        self.execute_path(ft, f_dott)
         self.path_viz.reset()
 
     def base_frame_hypotrochoid(self):
-        scaling = 1 / 28
+        scale = 1 / 28
+        tf = 10
+        tt = np.linspace(0, tf, int(self.hz * tf))
+        f, f_dot = hypotrochoid_traj(3, 5, 4.5, tf, scaling=Order.THIRD)
+
         offset = np.array([0.6, 0.0, -0.03])
-        tt = np.linspace(0, 6 * np.pi, 10000)
-        f, f_dot = hypotrochoid(scaling)
+        ft, f_dott = scale * f(tt) + offset, scale * f_dot(tt)
 
         self.path_viz.visualize_path(
-            [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
+            [scale * f(t) + offset for t in np.linspace(0, tf, 500)],
             f"{self.arm_id}_base_link",
         )
 
-        self.execute_path(f, f_dot, offset, tt)
+        self.movel(ft[0], 1)
+        self.execute_path(ft, f_dott)
         self.path_viz.reset()
 
     def base_frame_lemniscate(self):

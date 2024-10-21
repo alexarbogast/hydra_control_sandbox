@@ -1,12 +1,10 @@
 import numpy as np
 import rospy
 
-from coordinated_motion_examples.path import hypotrochoid
 from coordinated_motion_examples import ControlDemo
+from coordinated_motion_examples.trajectory import *
 
 from hydra_control_sandbox.path import *
-
-LINEAR_VELOCITY = 0.300
 
 
 class CoordinatedControlDemo(ControlDemo):
@@ -20,68 +18,84 @@ class CoordinatedControlDemo(ControlDemo):
 
         self.start_taskspace_control()
 
-        # self.small_hypotrochoid()
-        # self.small_circle()
+        self.small_circle()
+        self.small_hypotrochoid()
+        self.circle()
         self.hypotrochoid()
-        # self.circle()
 
         self.start_joint_control()
         self.joint_controller_client.move_joint(self.home, 1.0)
 
+    def small_circle(self):
+        tf = 7
+        tt = np.linspace(0, tf, int(self.hz * tf))
+        f, f_dot = circular_traj(1 / 7, tf, phase=np.pi)
+
+        offset = np.array([-0.25, 0.25, 0.005])
+        ft, f_dott = f(tt) + offset, f_dot(tt)
+
+        self.path_viz.visualize_path(
+            [f(t) + offset for t in np.linspace(0, tf, 500)],
+            "positioner",
+        )
+
+        self.movel(ft[0], 2)
+        self.execute_path(ft, f_dott)
+        self.path_viz.reset()
+
     def small_hypotrochoid(self):
+        tf = 12
+        tt = np.linspace(0, tf, int(self.hz * tf))
+        f, f_dot = hypotrochoid_traj(3, 5, 4.5, tf, scaling=Order.THIRD)
+
         scaling = 1 / 28
         offset = np.array([-0.25, 0.25, 0.005])
-        tt = np.linspace(0, 6 * np.pi, 150000)
-        f, f_dot = hypotrochoid(scaling)
+        ft, f_dott = scaling * f(tt) + offset, scaling * f_dot(tt)
 
         self.path_viz.visualize_path(
-            [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
+            [scaling * f(t) + offset for t in np.linspace(0, tf, 500)],
             "positioner",
         )
 
-        self.execute_path(f, f_dot, offset, tt)
-        self.path_viz.reset()
-
-    def small_circle(self):
-        scaling = 1 / 7
-        offset = np.array([-0.25, 0.25, 0.005])
-        tt = np.linspace(0, 6 * np.pi, 10000)
-        f, f_dot = circle(scaling)
-
-        self.path_viz.visualize_path(
-            [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
-            "positioner",
-        )
-
-        self.execute_path(f, f_dot, offset, tt)
-        self.path_viz.reset()
-
-    def hypotrochoid(self):
-        scaling = 1 / 15
-        offset = np.array([0.0, 0.0, 0.005])
-        tt = np.linspace(5 * np.pi, 11 * np.pi, 20000)
-        f, f_dot = hypotrochoid(scaling)
-
-        self.path_viz.visualize_path(
-            [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
-            "positioner",
-        )
-
-        self.execute_path(f, f_dot, offset, tt)
+        self.movel(ft[0], 2)
+        self.execute_path(ft, f_dott)
         self.path_viz.reset()
 
     def circle(self):
-        scaling = 1 / 3
+        tf = 10.0
+        tt = np.linspace(0, tf, int(self.hz * tf))
+        f, f_dot = circular_traj(1 / 4, tf, phase=2 / 3 * np.pi)
+
         offset = np.array([0.0, 0.0, 0.005])
-        tt = np.linspace(2 * np.pi / 3, 8 * np.pi / 3, 20000)
-        f, f_dot = circle(scaling)
+        ft, f_dott = f(tt) + offset, f_dot(tt)
 
         self.path_viz.visualize_path(
-            [f(t) + offset for t in np.linspace(0, 6 * np.pi, 500)],
+            [f(t) + offset for t in np.linspace(0, tf, 500)],
             "positioner",
         )
 
-        self.execute_path(f, f_dot, offset, tt)
+        self.movel(ft[0], 2)
+        self.execute_path(ft, f_dott)
+        self.path_viz.reset()
+
+    def hypotrochoid(self):
+        tf = 20
+        tt = np.linspace(0, tf, int(self.hz * tf))
+        f, f_dot = hypotrochoid_traj(
+            3, 5, 4.5, tf, phase=5 * np.pi, scaling=Order.THIRD
+        )
+
+        scaling = 1 / 15
+        offset = np.array([0.0, 0.0, 0.005])
+        ft, f_dott = scaling * f(tt) + offset, scaling * f_dot(tt)
+
+        self.path_viz.visualize_path(
+            [scaling * f(t) + offset for t in np.linspace(0, tf, 500)],
+            "positioner",
+        )
+
+        self.movel(ft[0], 2)
+        self.execute_path(ft, f_dott)
         self.path_viz.reset()
 
 
