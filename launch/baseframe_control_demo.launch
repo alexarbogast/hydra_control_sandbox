@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <launch>
-  <arg name="controller" default="nullspace_controller"
-       doc="One of 'nullspace_controller', 'twist_decomposition_controller'"/>
+  <arg name="controller" default="as_nullspace_controller"
+       doc="One of 'as_nullspace_controller', 'pose_controller'"/>
 
   <group ns="rob1">
     <node pkg="hydra_control_sandbox" type="baseframe_control_demo.py" name="baseframe_control_client" output="screen">

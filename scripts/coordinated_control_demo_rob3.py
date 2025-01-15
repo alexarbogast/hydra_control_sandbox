@@ -1,8 +1,10 @@
 import numpy as np
 import rospy
 
-from coordinated_motion_examples import ControlDemo
-from coordinated_motion_examples.trajectory import *
+from geometry_msgs.msg import Quaternion
+
+from taskspace_control_examples import ControlDemo
+from taskspace_control_examples.trajectory import *
 
 from hydra_control_sandbox.path import *
 
@@ -10,6 +12,7 @@ from hydra_control_sandbox.path import *
 class CoordinatedControlDemo(ControlDemo):
     def __init__(self, setpoint_hz=1000):
         super(CoordinatedControlDemo, self).__init__(setpoint_hz)
+        self.static_orient = Quaternion(0.7071, 0.7071, 0.0, 0.0)
         self.home = [0.484, 0.425, 0.661, 1.959, -1.77, -0.446]
 
     def run(self):
