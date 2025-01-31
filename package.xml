@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="2">
   <name>hydra_control_sandbox</name>
-  <version>0.0.1</version>
+  <version>0.0.2</version>
   <description>Controller tests for the hydra system</description>
   <author email="arbogastaw@gmail.com">Alex Arbogast</author>
   <maintainer email="arbogastaw@gmail.com">Alex Arbogast</maintainer>
@@ -9,6 +9,7 @@
 
   <buildtool_depend>catkin</buildtool_depend>
 
+  <exec_depend>python-numpy-quaternion-pip</exec_depend>
   <exec_depend>xacro</exec_depend>
   <exec_depend>rviz</exec_depend>
   <exec_depend>joint_state_controller</exec_depend>

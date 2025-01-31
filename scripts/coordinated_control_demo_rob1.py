@@ -1,19 +1,17 @@
 import numpy as np
 import rospy
 
-from geometry_msgs.msg import Quaternion
-
 from taskspace_control_examples import ControlDemo
 from taskspace_control_examples.trajectory import *
 
-from hydra_control_sandbox.path import *
+from hydra_control_sandbox.trajectory import *
 
 
 class CoordinatedControlDemo(ControlDemo):
     def __init__(self, setpoint_hz=1000):
         super(CoordinatedControlDemo, self).__init__(setpoint_hz)
-        self.static_orient = Quaternion(0.7071, 0.7071, 0.0, 0.0)
         self.home = [0.484, 0.425, 0.661, 1.959, -1.77, -0.446]
+        self.static_orient = np.quaternion(0.0, 0.3826834, 0.9238795, 0.0)
 
     def run(self):
         self.start_joint_control()
@@ -21,6 +19,7 @@ class CoordinatedControlDemo(ControlDemo):
 
         self.start_taskspace_control()
 
+        self.test_line()
         self.small_circle()
         self.small_hypotrochoid()
         self.circle()
@@ -28,6 +27,18 @@ class CoordinatedControlDemo(ControlDemo):
 
         self.start_joint_control()
         self.joint_controller_client.move_joint(self.home, 1.0)
+
+    def test_line(self):
+        tf = 3
+        p_start = np.array([-0.3, 0.0, 0.1])
+        p_end = np.array([0.0, -0.3, 0.1])
+        self.path_viz.visualize_path([p_start, p_end], "positioner")
+
+        self.movel(p_start, self.static_orient, 3)
+        self.execute_linear_path(
+            p_start, p_end, self.static_orient, self.static_orient, tf
+        )
+        self.path_viz.reset()
 
     def small_circle(self):
         tf = 7
@@ -42,8 +53,8 @@ class CoordinatedControlDemo(ControlDemo):
             "positioner",
         )
 
-        self.movel(ft[0], 2)
-        self.execute_path(ft, f_dott)
+        self.movel(ft[0], self.static_orient, 2)
+        self.execute_path(ft, f_dott, self.static_orient)
         self.path_viz.reset()
 
     def small_hypotrochoid(self):
@@ -60,8 +71,8 @@ class CoordinatedControlDemo(ControlDemo):
             "positioner",
         )
 
-        self.movel(ft[0], 2)
-        self.execute_path(ft, f_dott)
+        self.movel(ft[0], self.static_orient, 2)
+        self.execute_path(ft, f_dott, self.static_orient)
         self.path_viz.reset()
 
     def circle(self):
@@ -77,8 +88,8 @@ class CoordinatedControlDemo(ControlDemo):
             "positioner",
         )
 
-        self.movel(ft[0], 2)
-        self.execute_path(ft, f_dott)
+        self.movel(ft[0], self.static_orient, 2)
+        self.execute_path(ft, f_dott, self.static_orient)
         self.path_viz.reset()
 
     def hypotrochoid(self):
@@ -95,8 +106,8 @@ class CoordinatedControlDemo(ControlDemo):
             "positioner",
         )
 
-        self.movel(ft[0], 2)
-        self.execute_path(ft, f_dott)
+        self.movel(ft[0], self.static_orient, 2)
+        self.execute_path(ft, f_dott, self.static_orient)
         self.path_viz.reset()
 
 
