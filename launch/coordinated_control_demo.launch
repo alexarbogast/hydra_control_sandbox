@@ -3,6 +3,10 @@
   <arg name="controller" default="coordinated_motion_controller"
        doc="One of 'coordinated_motion_controller'"/>
 
+  <group ns="positioner">
+    <node pkg="coordinated_control_experiments" type="start_positioner_control.py" name="start_positioner_control"/>
+  </group>
+
   <group ns="rob1">
     <node pkg="hydra_control_sandbox" type="coordinated_control_demo_rob1.py" name="coordinated_control_client" output="screen">
       <param name="controller" value="$(arg controller)"/>

@@ -25,6 +25,7 @@ catkin_install_python(PROGRAMS
   scripts/coordinated_control_demo_rob1.py
   scripts/coordinated_control_demo_rob2.py
   scripts/coordinated_control_demo_rob3.py
+  scripts/start_positioner_control.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
 )
 
